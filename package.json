@@ -1,0 +1,1 @@
+{ "type": "module", "name": "inventario-lgpd", "private": true, "scripts": { "test": "node --test tests/" } }
