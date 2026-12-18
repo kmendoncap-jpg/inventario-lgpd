@@ -25,6 +25,8 @@ Ferramenta para montar o **registro das operações de tratamento de dados pesso
 
 O alto risco segue o critério da ANPD: **pelo menos um critério geral** (larga escala, ou afetar significativamente direitos dos titulares) **e pelo menos um específico** (tecnologia emergente, vigilância de área pública, decisão automatizada, dado sensível, ou dados de crianças, adolescentes e idosos).
 
+Na etapa **Base legal**, a base escolhida vem explicada: o que é, quando se aplica e os cuidados. O botão **Guia das bases legais** reúne as 18 bases (10 do art. 7º e 8 do art. 11) para comparar.
+
 Cada achado tem um nível: **erro** (a base legal não serve) ou **atenção** (falta algo que a lei pede).
 
 ## Como usar

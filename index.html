@@ -15,6 +15,7 @@
 <header class="topo">
   <div class="marca"><span class="logo">{k}</span><span class="nome"><em>Inventário</em> LGPD</span></div>
   <nav class="acoes">
+    <button id="bt-guia" class="bt">Guia das bases legais</button>
     <button id="bt-exemplo" class="bt">Carregar exemplo</button>
     <button id="bt-csv" class="bt">Exportar CSV</button>
     <button id="bt-imprimir" class="bt">Imprimir</button>
@@ -86,6 +87,8 @@
         <label class="campo"><span>Base legal <i>arts. 7º e 11</i></span><select name="base"></select></label>
         <label class="campo" id="campo-revogar" hidden><span>Como o titular revoga o consentimento <i>art. 8º, § 5º</i></span><input name="comoRevogar" placeholder="Ex.: link no rodapé de cada e-mail"></label>
         <p class="dica" id="dica-base"></p>
+        <div class="explica" id="explica-base"></div>
+        <button type="button" class="link" id="bt-comparar">Comparar todas as bases legais ›</button>
       </section>
 
       <section class="passo" data-p="3" hidden>
@@ -123,6 +126,18 @@
     </div>
   </footer>
 </aside>
+
+<div class="veu veu-guia" id="veu-guia" hidden></div>
+<section class="guia" id="guia" hidden aria-labelledby="guia-titulo">
+  <header class="guia-topo">
+    <div><span class="rot">LGPD, arts. 7º e 11</span><h2 id="guia-titulo">Guia das bases <em>legais</em></h2></div>
+    <button class="fechar" id="bt-fechar-guia" aria-label="Fechar">×</button>
+  </header>
+  <div class="guia-corpo">
+    <nav class="guia-lista" id="guia-lista"></nav>
+    <article class="guia-det" id="guia-det"></article>
+  </div>
+</section>
 
 <section class="impressao" id="impressao"></section>
 <script type="module" src="js/app.js"></script>

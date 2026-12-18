@@ -67,7 +67,7 @@ export const EXEMPLO = [
   {
     nome: "Ponto biométrico",
     finalidade: "Registrar a jornada de trabalho dos colaboradores.",
-    base: "s-obrigacao-legal",
+    base: "s-fraude",
     titulares: ["colaboradores"],
     dados: ["identificacao", "biometria"],
     compartilhamento: "Fornecedor do relógio de ponto",

@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { confere, avaliaRisco, painel, paraCsv, temSensivel, BASES_COMUNS, BASES_SENSIVEIS } from "../js/regras.js";
 import { EXEMPLO } from "../js/exemplo.js";
+import { GUIA } from "../js/guia.js";
 
 const ok = {
   nome: "Folha de pagamento",
@@ -84,4 +85,12 @@ test("CSV do registro (art. 37) escapa ponto e vírgula e traz a base", () => {
 test("bases: dez do art. 7º e oito do art. 11", () => {
   assert.equal(BASES_COMUNS.length, 10);
   assert.equal(BASES_SENSIVEIS.length, 8);
+});
+
+test("toda base legal tem explicação, aplicações e cuidados no guia", () => {
+  for (const b of [...BASES_COMUNS, ...BASES_SENSIVEIS]) {
+    const g = GUIA[b.id];
+    assert.ok(g && g.resumo && g.aplica.length && g.cuidados.length, b.id);
+  }
+  assert.equal(Object.keys(GUIA).length, 18);
 });

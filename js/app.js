@@ -1,5 +1,6 @@
 import { BASES_COMUNS, BASES_SENSIVEIS, CATEGORIAS_DADOS, TITULARES, base, confere, avaliaRisco, painel, paraCsv, temSensivel } from "./regras.js";
 import { EXEMPLO } from "./exemplo.js";
+import { GUIA } from "./guia.js";
 
 const CHAVE = "inventario-lgpd.v1";
 const SEGURANCA = ["Controle de acesso", "Senhas fortes e 2 fatores", "Criptografia", "Backup", "Registro de acessos (logs)", "Treinamento da equipe", "Contrato com operador"];
@@ -148,6 +149,8 @@ function desenhaGaveta() {
     ? "Esta operação tem dado sensível: escolha uma base do grupo Art. 11."
     : "Sem dado sensível marcado: use uma base do grupo Art. 7º.";
 
+  $("#explica-base").innerHTML = o.base ? cartaoBase(o.base, true) : `<p class="vazio-base">Escolha uma base para ver o que ela significa, quando se aplica e os cuidados.</p>`;
+
   const ordem = (x) => (passoDo(x.ref) === passo ? 0 : 1);
   $("#achados").innerHTML = a.length
     ? [...a].sort((x, y) => ordem(x) - ordem(y)).map((x) => {
@@ -171,6 +174,50 @@ function preencheForm() {
     $$(`[data-grupo=${g}] input`).forEach((c) => (c.checked = (o[g] || []).includes(c.value)));
   }
 }
+
+// ---------- guia das bases legais ----------
+function cartaoBase(id, compacto = false) {
+  const b = base(id), g = GUIA[id];
+  if (!b || !g) return "";
+  const max = compacto ? 3 : 99;
+  const lista = (itens) => `<ul>${itens.slice(0, max).map((x) => `<li>${esc(x)}</li>`).join("")}</ul>${itens.length > max ? `<button type="button" class="link mais" data-guia="${id}">+ ${itens.length - max} no guia</button>` : ""}`;
+  return `${compacto ? "" : `<span class="art">${esc(b.art)}</span><h3>${esc(b.nome)}</h3>`}
+    <p class="resumo">${esc(g.resumo)}</p>
+    <div class="cols"><div><h4>Quando se aplica</h4>${lista(g.aplica)}</div><div><h4>Cuidados</h4>${lista(g.cuidados)}</div></div>`;
+}
+let guiaSel = "consentimento";
+function abreGuia(id) {
+  guiaSel = id || ops[atual]?.base || guiaSel;
+  $("#guia").hidden = false;
+  $("#veu-guia").hidden = false;
+  desenhaGuia();
+}
+function fechaGuia() { $("#guia").hidden = true; $("#veu-guia").hidden = true; }
+function desenhaGuia() {
+  const item = (b) => `<button title="${esc(b.nome)}" data-base="${b.id}" class="${b.id === guiaSel ? "on" : ""}"><span class="art">${esc(b.art.replace("art. ", ""))}</span><span class="nm">${esc(b.nome)}</span></button>`;
+  $("#guia-lista").innerHTML =
+    `<p class="rot">Art. 7º · dados pessoais</p>${BASES_COMUNS.map(item).join("")}` +
+    `<p class="rot">Art. 11 · dados sensíveis</p>${BASES_SENSIVEIS.map(item).join("")}`;
+  const usando = atual >= 0;
+  const ehSens = guiaSel.startsWith("s-");
+  $("#guia-det").innerHTML = cartaoBase(guiaSel) +
+    `<p class="nota">${ehSens ? "Bases do art. 11 valem para dados sensíveis (saúde, biometria, origem racial, religião, opinião política, vida sexual, dados genéticos). O art. 11 não tem legítimo interesse nem proteção do crédito." : "Bases do art. 7º valem para dados pessoais comuns. Se a operação tiver dado sensível, a base precisa vir do art. 11."}</p>` +
+    (usando ? `<button class="bt bt-cheio" id="bt-usar">Usar nesta operação</button>` : "");
+}
+$("#guia-lista").addEventListener("click", (e) => { const b = e.target.closest("[data-base]"); if (b) { guiaSel = b.dataset.base; desenhaGuia(); } });
+$("#guia-det").addEventListener("click", (e) => {
+  if (e.target.id !== "bt-usar") return;
+  ops[atual].base = guiaSel;
+  $("[name=base]").value = guiaSel;
+  salva();
+  fechaGuia();
+  desenha();
+});
+$("#bt-guia").onclick = () => abreGuia();
+$("#bt-comparar").onclick = () => abreGuia();
+$("#explica-base").addEventListener("click", (e) => { const b = e.target.closest("[data-guia]"); if (b) abreGuia(b.dataset.guia); });
+$("#bt-fechar-guia").onclick = fechaGuia;
+$("#veu-guia").onclick = fechaGuia;
 
 // ---------- eventos ----------
 function aoEditar(e) {
@@ -208,7 +255,10 @@ $("#bt-ant").onclick = () => vaiPara(passo - 1);
 $("#bt-prox").onclick = () => (passo === PASSOS.length - 1 ? fecha() : vaiPara(passo + 1));
 $("#bt-fechar").onclick = fecha;
 $("#veu").onclick = fecha;
-document.addEventListener("keydown", (e) => { if (e.key === "Escape" && atual >= 0) fecha(); });
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape") return;
+  if (!$("#guia").hidden) fechaGuia(); else if (atual >= 0) fecha();
+});
 
 $("#bt-excluir").onclick = (e) => {
   const b = e.currentTarget;
