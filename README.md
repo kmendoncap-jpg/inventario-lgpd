@@ -29,9 +29,10 @@ Cada achado tem um nível: **erro** (a base legal não serve) ou **atenção** (
 
 ## Como usar
 
-1. Clique em **+ Nova** e descreva a operação: finalidade, titulares, dados, base legal, compartilhamento, retenção e segurança.
-2. A coluna **Conferência** mostra as pendências enquanto você preenche.
-3. Exporte o registro em **CSV** ou **imprima** em formato de relatório.
+1. Clique em **+ Nova operação** e preencha as 5 etapas: finalidade, titulares e dados, base legal, guarda e segurança, riscos.
+2. A coluna **Conferência** mostra as pendências enquanto você preenche, e cada etapa indica quantas faltam nela.
+3. A lista é paginada e cabe na tela; busque pelo nome ou filtre por situação.
+4. Exporte o registro em **CSV** ou **imprima** em formato de relatório.
 
 Os dados ficam só no `localStorage` do seu navegador. Nada é enviado a servidor.
 

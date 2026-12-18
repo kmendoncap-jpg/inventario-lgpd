@@ -5,15 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Inventário LGPD · registro das operações de tratamento</title>
 <meta name="description" content="Monte o registro das operações de tratamento de dados pessoais (art. 37 da LGPD) e veja na hora o que falta: base legal, dados sensíveis, retenção, segurança e alto risco.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%227%22 fill=%22%23F7C6DA%22/%3E%3Ctext x=%2216%22 y=%2221%22 font-family=%22monospace%22 font-weight=%22700%22 font-size=%2214%22 text-anchor=%22middle%22 fill=%22%23161B3D%22%3E{k}%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Instrument+Serif:ital@1&family=Space+Mono&display=swap" rel="stylesheet">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%227%22 fill=%22%23F7C6DA%22/%3E%3Ctext x=%2216%22 y=%2221%22 font-family=%22monospace%22 font-weight=%22700%22 font-size=%2214%22 text-anchor=%22middle%22 fill=%22%23161B3D%22%3E{k}%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="css/estilo.css">
 </head>
 <body>
 <header class="topo">
-  <div class="marca"><span class="logo">{k}</span><span class="nome"><em>Inventário</em> LGPD</span><span class="sub">registro das operações · art. 37</span></div>
+  <div class="marca"><span class="logo">{k}</span><span class="nome"><em>Inventário</em> LGPD</span></div>
   <nav class="acoes">
     <button id="bt-exemplo" class="bt">Carregar exemplo</button>
     <button id="bt-csv" class="bt">Exportar CSV</button>
@@ -21,39 +21,80 @@
   </nav>
 </header>
 
-<main>
-  <section class="abre">
-    <h1>Quais dados você trata, <em>e com que base?</em></h1>
-    <p>Cadastre cada operação de tratamento: finalidade, titulares, dados, base legal, retenção. A conferência aponta na hora o que a LGPD pede e ainda falta, com o artigo. Tudo fica no seu navegador.</p>
-  </section>
+<main class="app">
+  <div class="cabeca">
+    <div>
+      <h1>Registro das operações <em>de tratamento</em></h1>
+      <p>LGPD, art. 37 · cada operação é conferida pela lei enquanto você preenche. Os dados ficam só no seu navegador.</p>
+    </div>
+    <div class="painel" id="painel"></div>
+  </div>
 
-  <section class="painel" id="painel"></section>
+  <div class="ferramentas">
+    <input id="busca" type="search" placeholder="Buscar operação ou finalidade">
+    <div class="filtros" id="filtros">
+      <button data-f="todas" class="on">Todas</button>
+      <button data-f="erro">Com erro</button>
+      <button data-f="atencao">Com pendência</button>
+      <button data-f="ok">Completas</button>
+      <button data-f="risco">Alto risco</button>
+    </div>
+    <button id="bt-nova" class="bt bt-cheio">+ Nova operação</button>
+  </div>
 
-  <section class="area">
-    <aside class="lista">
-      <div class="lista-topo"><span class="rot">Operações</span><button id="bt-nova" class="bt bt-cheio">+ Nova</button></div>
-      <ol id="ops"></ol>
-      <p class="vazio" id="vazio">Nenhuma operação ainda. Crie a primeira ou carregue o exemplo de uma escola fictícia.</p>
-    </aside>
+  <div class="tabela-wrap" id="tabela-wrap">
+    <table class="tabela">
+      <thead><tr><th>Operação</th><th>Base legal</th><th class="c-tit">Titulares</th><th class="c-dad">Dados</th><th>Situação</th></tr></thead>
+      <tbody id="linhas"></tbody>
+    </table>
+    <div class="vazio" id="vazio" hidden></div>
+  </div>
 
-    <div class="editor" id="editor" hidden>
-      <form id="form" autocomplete="off">
+  <div class="paginacao">
+    <span id="contagem"></span>
+    <div class="pags" id="pags"></div>
+  </div>
+</main>
+
+<footer class="rodape">
+  Projeto pessoal de <a href="https://kellypereira.vercel.app">Kelly Pereira</a>. Apoio à organização do inventário; não substitui a análise jurídica do caso concreto.
+</footer>
+
+<div class="veu" id="veu" hidden></div>
+<aside class="gaveta" id="gaveta" hidden aria-labelledby="g-titulo">
+  <header class="g-topo">
+    <div><span class="rot">Operação</span><h2 id="g-titulo">Sem nome</h2></div>
+    <span class="tag" id="g-tag"></span>
+    <button class="fechar" id="bt-fechar" aria-label="Fechar">×</button>
+  </header>
+  <nav class="passos" id="passos"></nav>
+
+  <div class="g-corpo">
+    <form id="form" autocomplete="off">
+      <section class="passo" data-p="0">
         <label class="campo"><span>Nome da operação</span><input name="nome" placeholder="Ex.: Folha de pagamento"></label>
-        <label class="campo"><span>Finalidade <i>art. 6º, I</i></span><textarea name="finalidade" rows="2" placeholder="Para que os dados são usados, de forma específica"></textarea></label>
+        <label class="campo"><span>Finalidade <i>art. 6º, I</i></span><textarea name="finalidade" rows="4" placeholder="Para que os dados são usados, de forma específica"></textarea></label>
+        <p class="dica">A finalidade precisa ser legítima, específica e explícita. "Uso interno" ou "gestão" não bastam.</p>
+      </section>
 
+      <section class="passo" data-p="1" hidden>
         <fieldset class="campo"><legend>Titulares</legend><div class="chips" data-grupo="titulares"></div></fieldset>
-        <fieldset class="campo"><legend>Dados tratados <i>sensíveis: art. 5º, II</i></legend><div class="chips" data-grupo="dados"></div></fieldset>
+        <fieldset class="campo"><legend>Dados tratados <i>tracejado = sensível, art. 5º, II</i></legend><div class="chips" data-grupo="dados"></div></fieldset>
+      </section>
 
+      <section class="passo" data-p="2" hidden>
         <label class="campo"><span>Base legal <i>arts. 7º e 11</i></span><select name="base"></select></label>
         <label class="campo" id="campo-revogar" hidden><span>Como o titular revoga o consentimento <i>art. 8º, § 5º</i></span><input name="comoRevogar" placeholder="Ex.: link no rodapé de cada e-mail"></label>
+        <p class="dica" id="dica-base"></p>
+      </section>
 
-        <div class="duas">
-          <label class="campo"><span>Compartilhado com</span><input name="compartilhamento" placeholder="Operadores e terceiros"></label>
-          <label class="campo"><span>Retenção <i>arts. 15 e 16</i></span><input name="retencao" placeholder="Prazo e destino depois dele"></label>
-        </div>
-
+      <section class="passo" data-p="3" hidden>
+        <label class="campo"><span>Compartilhado com</span><input name="compartilhamento" placeholder="Operadores e terceiros"></label>
+        <label class="campo"><span>Retenção <i>arts. 15 e 16</i></span><input name="retencao" placeholder="Prazo e o destino dos dados depois dele"></label>
         <fieldset class="campo"><legend>Medidas de segurança <i>art. 46</i></legend><div class="chips" data-grupo="seguranca"></div></fieldset>
+      </section>
 
+      <section class="passo" data-p="4" hidden>
         <fieldset class="campo"><legend>Características do tratamento</legend>
           <div class="flags">
             <label><input type="checkbox" name="internacional"> Transferência internacional</label>
@@ -64,22 +105,26 @@
             <label><input type="checkbox" name="vigilancia"> Vigilância de área acessível ao público</label>
           </div>
         </fieldset>
-        <div class="rodape-form"><button type="button" id="bt-excluir" class="bt bt-perigo">Excluir operação</button></div>
-      </form>
-
-      <section class="conferencia">
-        <h2>Conferência</h2>
-        <ul id="achados"></ul>
+        <p class="dica">Alto risco = pelo menos um critério geral (larga escala ou afetar direitos) e um específico (Res. CD/ANPD nº 2/2022, art. 4º).</p>
       </section>
+    </form>
+
+    <section class="conferencia">
+      <h3>Conferência</h3>
+      <ul id="achados"></ul>
+    </section>
+  </div>
+
+  <footer class="g-rodape">
+    <button type="button" id="bt-excluir" class="bt bt-perigo">Excluir</button>
+    <div>
+      <button type="button" id="bt-ant" class="bt">‹ Anterior</button>
+      <button type="button" id="bt-prox" class="bt bt-cheio">Próximo ›</button>
     </div>
-  </section>
+  </footer>
+</aside>
 
-  <section class="impressao" id="impressao"></section>
-</main>
-
-<footer class="rodape">
-  Projeto pessoal de <a href="https://kellypereira.vercel.app">Kelly Pereira</a>. Apoio à organização do inventário; não substitui a análise jurídica do caso concreto.
-</footer>
+<section class="impressao" id="impressao"></section>
 <script type="module" src="js/app.js"></script>
 </body>
 </html>

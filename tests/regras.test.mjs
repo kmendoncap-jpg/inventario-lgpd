@@ -69,10 +69,10 @@ test("alto risco exige um critério geral E um específico (Res. CD/ANPD nº 2/2
 
 test("o exemplo fictício mostra erros e alto risco", () => {
   const p = painel(EXEMPLO);
-  assert.equal(p.operacoes, 4);
+  assert.equal(p.operacoes, 12);
   assert.equal(p.comErro, 1);   // atestados com base do art. 7º
   assert.equal(p.altoRisco, 1); // câmeras: larga escala + vigilância
-  assert.equal(p.sensiveis, 1);
+  assert.equal(p.sensiveis, 2);   // atestados e ponto biométrico
 });
 
 test("CSV do registro (art. 37) escapa ponto e vírgula e traz a base", () => {
